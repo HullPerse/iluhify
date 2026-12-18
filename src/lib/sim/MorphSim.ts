@@ -1,4 +1,4 @@
-import type { Direction } from '../types';
+import type { Direction } from '@/types';
 
 /** Virtual coordinate space. Physics is independent of the render resolution. */
 const SPACE = 1024;
@@ -24,39 +24,55 @@ export interface MorphSimOptions {
  */
 export class MorphSim {
   readonly side: number;
+
   readonly n: number;
+
   readonly pixelSize: number;
+
   readonly dstForce: number;
 
   /** Current seed positions, y-down, in the 1024×1024 virtual space. */
   readonly posX: Float32Array;
+
   readonly posY: Float32Array;
 
   /** Final "Ilya" lattice positions for every seed (forward destination). */
   readonly assignedX: Float32Array;
+
   readonly assignedY: Float32Array;
 
   direction: Direction = 'forward';
+
   elapsedFrames = 0;
 
   /** Current destination per seed (equals assignedX/Y in forward mode). */
   readonly dstX: Float32Array;
+
   readonly dstY: Float32Array;
 
   private readonly srcX: Float32Array;
+
   private readonly srcY: Float32Array;
+
   private readonly vx: Float32Array;
+
   private readonly vy: Float32Array;
+
   private readonly ax: Float32Array;
+
   private readonly ay: Float32Array;
 
   // Neighbor lookup grid (counting sort, no per-frame allocations).
   private readonly starts: Int32Array;
+
   private readonly cursor: Int32Array;
+
   private readonly order: Int32Array;
+
   private readonly bucketOf: Int32Array;
 
   private startMeanDistance = 1;
+
   private readonly sampleStep: number;
 
   constructor(options: MorphSimOptions) {
@@ -233,15 +249,14 @@ export class MorphSim {
             const dy = posY[j] - y0;
             const distSq = dx * dx + dy * dy;
             if (distSq === 0) {
-              const h =
-                (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(j + 1, 0x85ebca6b)) >>> 0;
-              accX += (((h & 0xffff) / 0xffff) - 0.5) * 0.1;
-              accY += ((((h >>> 16) & 0xffff) / 0xffff) - 0.5) * 0.1;
+              const h = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(j + 1, 0x85ebca6b)) >>> 0;
+              accX += ((h & 0xffff) / 0xffff - 0.5) * 0.1;
+              accY += (((h >>> 16) & 0xffff) / 0xffff - 0.5) * 0.1;
               continue;
             }
             if (distSq < personalSpace * personalSpace) {
               const dist = Math.sqrt(distSq);
-              const weight = ((personalSpace - dist) / personalSpace) / dist;
+              const weight = (personalSpace - dist) / personalSpace / dist;
               // -weight (neighbour repulsion) + 0.8 × weight (stroke attraction)
               const net = -0.2 * weight;
               accX += dx * net;
@@ -291,6 +306,7 @@ export class MorphSim {
       const dy = this.dstY[i] - this.posY[i];
       sum += Math.sqrt(dx * dx + dy * dy);
     }
+
     return sum / n;
   }
 
@@ -306,6 +322,7 @@ export class MorphSim {
       count++;
     }
     const mean = count > 0 ? sum / count : 0;
+
     return Math.max(0, Math.min(1, 1 - mean / this.startMeanDistance));
   }
 
@@ -323,6 +340,7 @@ export class MorphSim {
       sum += d;
       if (d > max) max = d;
     }
+
     return sum / n < 0.12 && max < 0.55;
   }
 

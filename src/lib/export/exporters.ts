@@ -1,6 +1,10 @@
 import { applyPalette, GIFEncoder, quantize } from 'gifenc';
 
-export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
+export function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number,
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -50,6 +54,7 @@ export class GifWriter {
 
   finish(): Uint8Array {
     this.encoder.finish();
+
     return this.encoder.bytes();
   }
 }

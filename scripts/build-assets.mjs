@@ -19,4 +19,4 @@ await sharp(path.join(DESIGN, 'ilya.png'))
   .toFile(out);
 
 const size = Math.round((await fs.stat(out)).size / 1024);
-console.log(`target.webp — ${size} KB`);
+console.log(`target.webp: ${size} KB`);

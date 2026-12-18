@@ -1,6 +1,7 @@
-import targetUrl from './assets/target.webp';
-import { centerSquareSample, loadImageFromUrl } from './lib/image';
-import { SAMPLE_SIZE } from './types';
+import { attempt } from '@hullperse/hp_utils/attempt';
+import targetUrl from '@/assets/target.webp';
+import { SAMPLE_SIZE } from '@/config/engine.config';
+import { centerSquareSample, loadImageFromUrl } from '@/lib/image';
 
 /** The one and only target: a square crop of Ilya's photo. */
 export const TARGET_URL: string = targetUrl;
@@ -10,7 +11,7 @@ export const TARGET_URL: string = targetUrl;
  * weights map: the face gets the highest priority so the likeness survives,
  * while hair, hand, T-shirt and background still take part in the morph.
  */
-export function buildTargetWeights(size = SAMPLE_SIZE): Uint8Array {
+function buildTargetWeights(size = SAMPLE_SIZE): Uint8Array {
   const weights = new Uint8Array(size * size);
   const fx = 0.555;
   const fy = 0.34;
@@ -27,6 +28,7 @@ export function buildTargetWeights(size = SAMPLE_SIZE): Uint8Array {
       weights[y * size + x] = Math.round(Math.min(255, 80 + 175 * face));
     }
   }
+
   return weights;
 }
 
@@ -44,14 +46,16 @@ export function loadTargetSample(): Promise<TargetSample> {
       const img = await loadImageFromUrl(TARGET_URL);
       if (img.naturalWidth === 0) {
         // WebP decode can finish before naturalWidth updates on a few old engines.
-        await img.decode().catch(() => undefined);
+        await attempt(img.decode());
       }
       const sample = centerSquareSample(img, img.naturalWidth || 1024, img.naturalHeight || 1024);
+
       return {
         target256: new Uint8ClampedArray(sample.data),
         weights256: buildTargetWeights(SAMPLE_SIZE),
       };
     })();
   }
+
   return targetPromise;
 }

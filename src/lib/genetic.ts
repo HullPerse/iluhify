@@ -28,7 +28,7 @@ export interface GeneticOptions {
   onGeneration?: (info: GenerationInfo) => void;
 }
 
-export interface GenerationInfo {
+interface GenerationInfo {
   gen: number;
   maxDist: number;
   swaps: number;
@@ -94,6 +94,7 @@ export function runGenetic(options: GeneticOptions): GeneticResult {
     const ax = srcX[s] - dstX[d];
     const ay = srcY[s] - dstY[d];
     const spatial = ax * ax + ay * ay;
+
     return color * w[d] + spatial * spatial * prox2;
   };
 
@@ -108,6 +109,7 @@ export function runGenetic(options: GeneticOptions): GeneticResult {
     rngState ^= rngState << 13;
     rngState ^= rngState >>> 17;
     rngState ^= rngState << 5;
+
     return (rngState >>> 0) / 4294967296;
   };
 

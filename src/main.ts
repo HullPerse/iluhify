@@ -1,4 +1,4 @@
-import { IluhifyApp } from './app';
+import { IluhifyApp } from '@/app';
 
 const app = new IluhifyApp();
 void app.init();

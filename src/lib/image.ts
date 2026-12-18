@@ -1,4 +1,5 @@
-import { SAMPLE_SIZE } from '../types';
+import { attempt } from '@hullperse/hp_utils/attempt';
+import { SAMPLE_SIZE } from '@/config/engine.config';
 
 export function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -21,35 +22,38 @@ export interface DecodedImage {
 /** Decode a user-selected file, honoring EXIF orientation when possible. */
 export async function decodeImageFile(file: File): Promise<DecodedImage> {
   if (typeof createImageBitmap === 'function') {
-    try {
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      if (bitmap.width > 0 && bitmap.height > 0) {
-        return {
-          source: bitmap,
-          width: bitmap.width,
-          height: bitmap.height,
-          release: () => bitmap.close(),
-        };
-      }
-    } catch {
-      // Some browsers reject the options object or the format — fall through to <img>.
+    const [bitmap, bitmapError] = await attempt(
+      Promise.resolve().then(() => createImageBitmap(file, { imageOrientation: 'from-image' })),
+    );
+    if (!bitmapError && bitmap.width > 0 && bitmap.height > 0) {
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        release: () => bitmap.close(),
+      };
     }
   }
 
   const url = URL.createObjectURL(file);
-  try {
-    const img = await loadImageFromUrl(url);
-    if (!img.naturalWidth || !img.naturalHeight) throw new Error('Пустое изображение');
-    return {
-      source: img,
-      width: img.naturalWidth,
-      height: img.naturalHeight,
-      release: () => URL.revokeObjectURL(url),
-    };
-  } catch (error) {
+  const [img, loadError] = await attempt(loadImageFromUrl(url));
+  if (loadError) {
     URL.revokeObjectURL(url);
-    throw error;
+
+    throw loadError;
   }
+  if (!img.naturalWidth || !img.naturalHeight) {
+    URL.revokeObjectURL(url);
+
+    throw new Error('Пустое изображение');
+  }
+
+  return {
+    source: img,
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+    release: () => URL.revokeObjectURL(url),
+  };
 }
 
 /** Draw any square-ish drawable onto a white 256×256 canvas and return its pixels. */
@@ -71,14 +75,20 @@ export function drawSampleFromImage(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(source, sx, sy, sw, sh, 0, 0, size, size);
+
   return ctx.getImageData(0, 0, size, size);
 }
 
 /** Center-crop an image to a square and rasterize it at SAMPLE_SIZE. */
-export function centerSquareSample(source: CanvasImageSource, width: number, height: number): ImageData {
+export function centerSquareSample(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+): ImageData {
   const side = Math.min(width, height);
   const sx = (width - side) / 2;
   const sy = (height - side) / 2;
+
   return drawSampleFromImage(source, sx, sy, side, side);
 }
 
@@ -98,5 +108,6 @@ export function makeThumbUrl(data: Uint8ClampedArray, size: number, thumbSize = 
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = 'high';
   sctx.drawImage(full, 0, 0, thumbSize, thumbSize);
+
   return small.toDataURL('image/jpeg', 0.86);
 }

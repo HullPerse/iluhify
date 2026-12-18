@@ -2,16 +2,10 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#465b5d" />
     <title>iluhify</title>
-    <meta
-      name="description"
-      content="Переставляет пиксели изображения в портрет Илюхи"
-    />
+    <meta name="description" content="Переставляет пиксели изображения в портрет Илюхи" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
@@ -31,9 +25,7 @@
         <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="i-reverse" viewBox="0 0 16 16">
-        <path
-          d="M2 5.5h11.5m0 0L10.5 2.5m3 3-3 3M14 10.5H2.5m0 0 3-3m-3 3 3 3"
-        />
+        <path d="M2 5.5h11.5m0 0L10.5 2.5m3 3-3 3M14 10.5H2.5m0 0 3-3m-3 3 3 3" />
       </symbol>
       <symbol id="i-image" viewBox="0 0 16 16">
         <rect x="1.5" y="2.5" width="13" height="11" />
@@ -42,9 +34,7 @@
       </symbol>
       <symbol id="i-film" viewBox="0 0 16 16">
         <rect x="1.5" y="2.5" width="13" height="11" />
-        <path
-          d="M5 2.5v11M11 2.5v11M1.5 5.5H5M1.5 10.5H5M11 5.5h3.5M11 10.5h3.5"
-        />
+        <path d="M5 2.5v11M11 2.5v11M1.5 5.5H5M1.5 10.5H5M11 5.5h3.5M11 10.5h3.5" />
       </symbol>
       <symbol id="i-close" viewBox="0 0 16 16">
         <path d="m3.5 3.5 9 9m0-9-9 9" />
@@ -67,49 +57,26 @@
         </div>
 
         <div class="toolbar" role="toolbar" aria-label="Инструменты">
-          <button
-            class="tbtn tbtn--primary"
-            id="uploadBtn"
-            type="button"
-            title="Открыть файл"
-          >
+          <button class="tbtn tbtn--primary" id="uploadBtn" type="button" title="Открыть файл">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="#i-open" />
             </svg>
             <span>Открыть файл…</span>
           </button>
-          <button
-            class="tbtn"
-            id="editCropBtn"
-            type="button"
-            disabled
-            title="Кадр"
-          >
+          <button class="tbtn" id="editCropBtn" type="button" disabled title="Кадр">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="#i-crop" />
             </svg>
             <span>Кадр…</span>
           </button>
           <span class="tsep" aria-hidden="true"></span>
-          <button
-            class="tbtn"
-            id="replayBtn"
-            type="button"
-            disabled
-            title="Запустить заново"
-          >
+          <button class="tbtn" id="replayBtn" type="button" disabled title="Запустить заново">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="#i-play" />
             </svg>
             <span>Запуск</span>
           </button>
-          <button
-            class="tbtn"
-            id="pauseBtn"
-            type="button"
-            disabled
-            title="Пауза"
-          >
+          <button class="tbtn" id="pauseBtn" type="button" disabled title="Пауза">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use id="pauseIconUse" href="#i-pause" />
             </svg>
@@ -128,34 +95,17 @@
             </svg>
             <span id="reverseLabel">Обратно</span>
           </button>
-          <button
-            class="tbtn tbtn--text"
-            id="speedBtn"
-            type="button"
-            title="Скорость анимации"
-          >
+          <button class="tbtn tbtn--text" id="speedBtn" type="button" title="Скорость анимации">
             Скорость: 1×
           </button>
           <span class="tsep" aria-hidden="true"></span>
-          <button
-            class="tbtn"
-            id="pngBtn"
-            type="button"
-            disabled
-            title="Скачать PNG"
-          >
+          <button class="tbtn" id="pngBtn" type="button" disabled title="Скачать PNG">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="#i-image" />
             </svg>
             <span>PNG</span>
           </button>
-          <button
-            class="tbtn"
-            id="gifBtn"
-            type="button"
-            disabled
-            title="Скачать GIF"
-          >
+          <button class="tbtn" id="gifBtn" type="button" disabled title="Скачать GIF">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="#i-film" />
             </svg>
@@ -224,11 +174,7 @@
                   <div class="error-box">
                     <strong>Ошибка</strong>
                     <p id="stageErrorText"></p>
-                    <button
-                      class="tbtn tbtn--primary"
-                      id="stageRetryBtn"
-                      type="button"
-                    >
+                    <button class="tbtn tbtn--primary" id="stageRetryBtn" type="button">
                       Повторить
                     </button>
                   </div>
@@ -289,9 +235,7 @@
               <div class="field">
                 <div class="field-row">
                   <span class="field-label" id="detailLabel">Детализация</span>
-                  <span class="field-note" id="detailValue"
-                    >частиц: 16 384</span
-                  >
+                  <span class="field-note" id="detailValue">частиц: 16 384</span>
                 </div>
                 <div
                   class="segmented"
@@ -299,12 +243,7 @@
                   role="radiogroup"
                   aria-labelledby="detailLabel"
                 >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="false"
-                    data-side="96"
-                  >
+                  <button type="button" role="radio" aria-checked="false" data-side="96">
                     Быстро 96
                   </button>
                   <button
@@ -316,12 +255,7 @@
                   >
                     Баланс 128
                   </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked="false"
-                    data-side="160"
-                  >
+                  <button type="button" role="radio" aria-checked="false" data-side="160">
                     Чётко 160
                   </button>
                 </div>
@@ -329,15 +263,8 @@
 
               <div class="field">
                 <div class="field-row">
-                  <label class="field-label" for="likenessSlider"
-                    >Сходство с Илюхой</label
-                  >
-                  <output
-                    class="field-note"
-                    id="likenessOutput"
-                    for="likenessSlider"
-                    >70%</output
-                  >
+                  <label class="field-label" for="likenessSlider">Сходство с Илюхой</label>
+                  <output class="field-note" id="likenessOutput" for="likenessSlider">70%</output>
                 </div>
                 <input
                   class="range"
@@ -376,21 +303,10 @@
 
     <div class="modal" id="cropModal" hidden>
       <div class="modal-backdrop" data-crop-cancel></div>
-      <div
-        class="dialog"
-        id="cropCard"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cropTitle"
-      >
+      <div class="dialog" id="cropCard" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
         <div class="dialog-titlebar">
           <span id="cropTitle">Выбор кадра</span>
-          <button
-            class="dialog-close"
-            type="button"
-            data-crop-cancel
-            aria-label="Закрыть"
-          >
+          <button class="dialog-close" type="button" data-crop-cancel aria-label="Закрыть">
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="#i-close" />
             </svg>
@@ -404,9 +320,7 @@
             aria-label="Область кадрирования. Перетаскивайте мышью или пальцем, масштабируйте колесом или щипком."
           >
             <canvas id="cropCanvas"></canvas>
-            <div class="crop-grid" aria-hidden="true">
-              <i></i><i></i><i></i><i></i>
-            </div>
+            <div class="crop-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           </div>
 
           <div class="crop-controls">
@@ -445,9 +359,7 @@
 
           <div class="dialog-actions">
             <button class="tbtn" type="button" data-crop-cancel>Отмена</button>
-            <button class="tbtn tbtn--primary" id="cropConfirm" type="button">
-              Применить
-            </button>
+            <button class="tbtn tbtn--primary" id="cropConfirm" type="button">Применить</button>
           </div>
         </div>
       </div>

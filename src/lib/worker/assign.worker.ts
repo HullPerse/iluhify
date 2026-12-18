@@ -1,17 +1,20 @@
 /// <reference lib="webworker" />
-import { runGenetic } from '../lib/genetic';
-import { resampleRGBA, resampleWeights } from '../lib/resample';
-import { SAMPLE_SIZE } from '../types';
-import type { WorkerRequest, WorkerResponse } from '../types';
+import { attemptSync } from '@hullperse/hp_utils/attempt';
+import { SAMPLE_SIZE } from '@/config/engine.config';
+import { runGenetic } from '@/lib/genetic';
+import { resampleRGBA, resampleWeights } from '@/lib/resample';
+import type { WorkerRequest, WorkerResponse } from '@/types';
 
-const ctx = self as unknown as DedicatedWorkerGlobalScope;
+declare const self: DedicatedWorkerGlobalScope;
+
+const ctx = self;
 
 ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
   if (!req || req.type !== 'assign') return;
 
   const { jobId, side, proximity, seed } = req;
-  try {
+  const [, failure] = attemptSync(() => {
     const n = side * side;
     const source = resampleRGBA(req.source256, SAMPLE_SIZE, side);
     const target = resampleRGBA(req.target256, SAMPLE_SIZE, side);
@@ -45,7 +48,7 @@ ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
           pixels[o + 3] = 255;
         }
         const message: WorkerResponse = { type: 'preview', jobId, side, progress, pixels };
-        ctx.postMessage(message, [pixels.buffer as ArrayBuffer]);
+        ctx.postMessage(message, [pixels.buffer]);
       },
     });
 
@@ -59,13 +62,9 @@ ctx.onmessage = (event: MessageEvent<WorkerRequest>) => {
       gens: result.gens,
       ms: result.ms,
     };
-    ctx.postMessage(done, [result.assignments.buffer as ArrayBuffer, colors.buffer as ArrayBuffer]);
-  } catch (error) {
-    const message: WorkerResponse = {
-      type: 'error',
-      jobId,
-      message: error instanceof Error ? error.message : String(error),
-    };
-    ctx.postMessage(message);
-  }
+    ctx.postMessage(done, [result.assignments.buffer, colors.buffer]);
+  });
+  if (!failure) return;
+  const message: WorkerResponse = { type: 'error', jobId, message: failure.message };
+  ctx.postMessage(message);
 };

@@ -1,5 +1,7 @@
-import { drawSampleFromImage, makeThumbUrl } from "../lib/image";
-import { SAMPLE_SIZE } from "../types";
+import { attemptSync } from '@hullperse/hp_utils/attempt';
+import { clamp } from '@hullperse/hp_utils/math';
+import { SAMPLE_SIZE } from '@/config/engine.config';
+import { drawSampleFromImage, makeThumbUrl } from '@/lib/image';
 
 export interface CropSource {
   source: CanvasImageSource;
@@ -24,10 +26,6 @@ export interface CropResult {
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
 /**
  * Drag / wheel / pinch square-crop editor in a modal dialog. It renders the
  * crop preview to a 2D canvas and rasterizes the chosen region to 256×256 for
@@ -35,29 +33,47 @@ function clamp(value: number, min: number, max: number): number {
  */
 export class CropModal {
   private readonly root: HTMLElement;
+
   private readonly card: HTMLElement;
+
   private readonly viewport: HTMLElement;
+
   private readonly canvas: HTMLCanvasElement;
+
   private readonly ctx: CanvasRenderingContext2D;
+
   private readonly zoomSlider: HTMLInputElement;
+
   private readonly confirmBtn: HTMLButtonElement;
 
   private readonly onConfirm: (result: CropResult) => void;
+
   private readonly onCancel: () => void;
 
   private source: CropSource | null = null;
+
   private zoom = 1;
+
   private cx = 0;
+
   private cy = 0;
+
   private minSide = 1;
+
   private isOpen = false;
+
   private lastFocused: HTMLElement | null = null;
+
   private readonly resizeObserver: ResizeObserver;
 
   private readonly pointers = new Map<number, { x: number; y: number }>();
+
   private dragging = false;
+
   private dragX = 0;
+
   private dragY = 0;
+
   private pinch: {
     dist: number;
     midX: number;
@@ -75,14 +91,14 @@ export class CropModal {
     this.onConfirm = handlers.onConfirm;
     this.onCancel = handlers.onCancel;
 
-    this.card = this.q<HTMLElement>("#cropCard");
-    this.viewport = this.q<HTMLElement>("#cropViewport");
-    this.canvas = this.q<HTMLCanvasElement>("#cropCanvas");
-    this.zoomSlider = this.q<HTMLInputElement>("#cropZoom");
-    this.confirmBtn = this.q<HTMLButtonElement>("#cropConfirm");
+    this.card = this.q<HTMLElement>('#cropCard');
+    this.viewport = this.q<HTMLElement>('#cropViewport');
+    this.canvas = this.q<HTMLCanvasElement>('#cropCanvas');
+    this.zoomSlider = this.q<HTMLInputElement>('#cropZoom');
+    this.confirmBtn = this.q<HTMLButtonElement>('#cropConfirm');
 
-    const ctx = this.canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas 2D недоступен");
+    const ctx = this.canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D недоступен');
     this.ctx = ctx;
 
     this.resizeObserver = new ResizeObserver(() => {
@@ -92,50 +108,41 @@ export class CropModal {
     });
     this.resizeObserver.observe(this.viewport);
 
-    for (const el of root.querySelectorAll<HTMLElement>("[data-crop-cancel]")) {
-      el.addEventListener("click", () => this.cancel());
+    for (const el of root.querySelectorAll<HTMLElement>('[data-crop-cancel]')) {
+      el.addEventListener('click', () => this.cancel());
     }
-    this.confirmBtn.addEventListener("click", () => this.confirm());
-    this.q<HTMLButtonElement>("#cropZoomOut").addEventListener("click", () =>
+    this.confirmBtn.addEventListener('click', () => this.confirm());
+    this.q<HTMLButtonElement>('#cropZoomOut').addEventListener('click', () =>
       this.zoomBy(1 / 1.18),
     );
-    this.q<HTMLButtonElement>("#cropZoomIn").addEventListener("click", () =>
-      this.zoomBy(1.18),
-    );
-    this.q<HTMLButtonElement>("#cropReset").addEventListener("click", () =>
-      this.resetView(),
-    );
+    this.q<HTMLButtonElement>('#cropZoomIn').addEventListener('click', () => this.zoomBy(1.18));
+    this.q<HTMLButtonElement>('#cropReset').addEventListener('click', () => this.resetView());
 
-    this.zoomSlider.addEventListener("input", () => {
+    this.zoomSlider.addEventListener('input', () => {
       this.zoom = clamp(Number(this.zoomSlider.value) || 1, MIN_ZOOM, MAX_ZOOM);
       this.clampView();
       this.draw();
     });
 
     // Pointer drag + pinch zoom.
-    this.viewport.addEventListener("pointerdown", (event) =>
-      this.onPointerDown(event),
-    );
-    this.viewport.addEventListener("pointermove", (event) =>
-      this.onPointerMove(event),
-    );
+    this.viewport.addEventListener('pointerdown', (event) => this.onPointerDown(event));
+    this.viewport.addEventListener('pointermove', (event) => this.onPointerMove(event));
     const endPointer = (event: PointerEvent) => this.onPointerUp(event);
-    this.viewport.addEventListener("pointerup", endPointer);
-    this.viewport.addEventListener("pointercancel", endPointer);
-    this.viewport.addEventListener("lostpointercapture", endPointer);
-    this.viewport.addEventListener("wheel", (event) => this.onWheel(event), {
+    this.viewport.addEventListener('pointerup', endPointer);
+    this.viewport.addEventListener('pointercancel', endPointer);
+    this.viewport.addEventListener('lostpointercapture', endPointer);
+    this.viewport.addEventListener('wheel', (event) => this.onWheel(event), {
       passive: false,
     });
-    this.viewport.addEventListener("keydown", (event) =>
-      this.onViewportKey(event),
-    );
+    this.viewport.addEventListener('keydown', (event) => this.onViewportKey(event));
 
-    document.addEventListener("keydown", (event) => this.onDocumentKey(event));
+    document.addEventListener('keydown', (event) => this.onDocumentKey(event));
   }
 
   private q<T extends HTMLElement>(selector: string): T {
     const el = this.root.querySelector<T>(selector);
     if (!el) throw new Error(`Не найден элемент ${selector}`);
+
     return el;
   }
 
@@ -155,13 +162,11 @@ export class CropModal {
     this.clampView();
 
     this.lastFocused =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.isOpen = true;
     this.root.hidden = false;
-    this.root.classList.add("is-open");
-    document.body.classList.add("modal-open");
+    this.root.classList.add('is-open');
+    document.body.classList.add('modal-open');
 
     this.syncZoomUi();
     this.resizeCanvas();
@@ -179,9 +184,9 @@ export class CropModal {
     this.pointers.clear();
     this.pinch = null;
     this.dragging = false;
-    this.root.classList.remove("is-open");
+    this.root.classList.remove('is-open');
     this.root.hidden = true;
-    document.body.classList.remove("modal-open");
+    document.body.classList.remove('modal-open');
     this.lastFocused?.focus({ preventScroll: true });
     this.lastFocused = null;
   }
@@ -214,6 +219,7 @@ export class CropModal {
 
   private getCropBounds(): { x: number; y: number; side: number } {
     const side = this.minSide / this.zoom;
+
     return { x: this.cx - side / 2, y: this.cy - side / 2, side };
   }
 
@@ -229,7 +235,7 @@ export class CropModal {
   private syncZoomUi(): void {
     this.zoomSlider.value = String(this.zoom);
     this.zoomSlider.style.setProperty(
-      "--fill",
+      '--fill',
       `${((this.zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM)) * 100}%`,
     );
   }
@@ -250,7 +256,7 @@ export class CropModal {
     const { x, y, side } = this.getCropBounds();
     const ctx = this.ctx;
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
+    ctx.imageSmoothingQuality = 'high';
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.drawImage(
       this.source.source,
@@ -310,25 +316,27 @@ export class CropModal {
     const step = (this.minSide / this.zoom) * 0.06;
     let handled = true;
     switch (event.key) {
-      case "ArrowLeft":
+      case 'ArrowLeft':
         this.cx -= step;
         break;
-      case "ArrowRight":
+      case 'ArrowRight':
         this.cx += step;
         break;
-      case "ArrowUp":
+      case 'ArrowUp':
         this.cy -= step;
         break;
-      case "ArrowDown":
+      case 'ArrowDown':
         this.cy += step;
         break;
-      case "+":
-      case "=":
+      case '+':
+      case '=':
         this.zoomBy(1.15);
+
         return;
-      case "-":
-      case "_":
+      case '-':
+      case '_':
         this.zoomBy(1 / 1.15);
+
         return;
       default:
         handled = false;
@@ -342,14 +350,12 @@ export class CropModal {
 
   private onPointerDown(event: PointerEvent): void {
     if (!this.isOpen || !this.source) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     event.preventDefault();
     this.viewport.focus({ preventScroll: true });
-    try {
+    attemptSync(() => {
       this.viewport.setPointerCapture(event.pointerId);
-    } catch {
-      // ignore — capture is a nice-to-have
-    }
+    });
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
     if (this.pointers.size === 1) {
@@ -357,10 +363,10 @@ export class CropModal {
       this.dragX = event.clientX;
       this.dragY = event.clientY;
       this.pinch = null;
-      this.viewport.classList.add("is-dragging");
+      this.viewport.classList.add('is-dragging');
     } else if (this.pointers.size === 2) {
       this.dragging = false;
-      this.viewport.classList.remove("is-dragging");
+      this.viewport.classList.remove('is-dragging');
       const [a, b] = [...this.pointers.values()];
       this.pinch = {
         dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
@@ -374,8 +380,7 @@ export class CropModal {
   }
 
   private onPointerMove(event: PointerEvent): void {
-    if (!this.isOpen || !this.pointers.has(event.pointerId) || !this.source)
-      return;
+    if (!this.isOpen || !this.pointers.has(event.pointerId) || !this.source) return;
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
     if (this.pointers.size === 1 && this.dragging) {
@@ -399,11 +404,7 @@ export class CropModal {
       const startSide = this.minSide / this.pinch.zoom;
       const pxToImage = startSide / Math.max(1, rect.width);
 
-      this.zoom = clamp(
-        this.pinch.zoom * (dist / this.pinch.dist),
-        MIN_ZOOM,
-        MAX_ZOOM,
-      );
+      this.zoom = clamp(this.pinch.zoom * (dist / this.pinch.dist), MIN_ZOOM, MAX_ZOOM);
       this.cx = this.pinch.cx - (midX - this.pinch.midX) * pxToImage;
       this.cy = this.pinch.cy - (midY - this.pinch.midY) * pxToImage;
       this.clampView();
@@ -423,18 +424,19 @@ export class CropModal {
       this.dragY = remaining.y;
     } else {
       this.dragging = false;
-      this.viewport.classList.remove("is-dragging");
+      this.viewport.classList.remove('is-dragging');
     }
   }
 
   private onDocumentKey(event: KeyboardEvent): void {
     if (!this.isOpen) return;
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
       event.preventDefault();
       this.cancel();
+
       return;
     }
-    if (event.key === "Tab") {
+    if (event.key === 'Tab') {
       const focusables = [
         ...this.card.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), canvas[tabindex], [href], [tabindex="0"]',
@@ -443,7 +445,7 @@ export class CropModal {
       if (focusables.length === 0) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      const active = document.activeElement as HTMLElement | null;
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (event.shiftKey && (active === first || !this.card.contains(active))) {
         event.preventDefault();
         last.focus();

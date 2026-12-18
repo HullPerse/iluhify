@@ -1,4 +1,4 @@
-import { RENDER_SIZE } from '../types';
+import { RENDER_SIZE } from '@/config/engine.config';
 
 /**
  * WebGL2 renderer for the particle swarm.
@@ -115,10 +115,15 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
     gl.deleteShader(shader);
     throw new Error(`Ошибка шейдера: ${log}`);
   }
+
   return shader;
 }
 
-function createProgram(gl: WebGL2RenderingContext, vsSource: string, fsSource: string): WebGLProgram {
+function createProgram(
+  gl: WebGL2RenderingContext,
+  vsSource: string,
+  fsSource: string,
+): WebGLProgram {
   const vs = compileShader(gl, gl.VERTEX_SHADER, vsSource);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSource);
   const program = gl.createProgram();
@@ -133,6 +138,7 @@ function createProgram(gl: WebGL2RenderingContext, vsSource: string, fsSource: s
     gl.deleteProgram(program);
     throw new Error(`Ошибка линковки шейдера: ${log}`);
   }
+
   return program;
 }
 
@@ -152,35 +158,55 @@ function makeDataTexture(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, null);
+
   return tex;
 }
 
 export class VoronoiRenderer {
   readonly canvas: HTMLCanvasElement;
+
   private readonly gl: WebGL2RenderingContext;
+
   private readonly vao: WebGLVertexArrayObject;
+
   private readonly splatProgram: WebGLProgram;
+
   private readonly jfaProgram: WebGLProgram;
+
   private readonly shadeProgram: WebGLProgram;
 
   private readonly uSplatSeedPos: WebGLUniformLocation | null;
+
   private readonly uSplatRenderSize: WebGLUniformLocation | null;
+
   private readonly uJfaSeedPos: WebGLUniformLocation | null;
+
   private readonly uJfaSrcIds: WebGLUniformLocation | null;
+
   private readonly uJfaStep: WebGLUniformLocation | null;
+
   private readonly uShadeIds: WebGLUniformLocation | null;
+
   private readonly uShadeColors: WebGLUniformLocation | null;
 
   private readonly seedPosTex: WebGLTexture;
+
   private readonly colorsTex: WebGLTexture;
+
   private readonly idsTex: [WebGLTexture, WebGLTexture];
+
   private readonly fbos: [WebGLFramebuffer, WebGLFramebuffer];
 
   private seedCount = 0;
+
   private seedRows = 1;
+
   private seedPosData = new Float32Array(TEX_W * 2);
+
   private colorData = new Uint8Array(TEX_W * 4);
+
   private readonly steps: number[] = [];
+
   private contextLost = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -258,6 +284,7 @@ export class VoronoiRenderer {
     if (status !== gl.FRAMEBUFFER_COMPLETE) {
       throw new Error(`Framebuffer не готов (0x${status.toString(16)})`);
     }
+
     return fbo;
   }
 
@@ -302,7 +329,6 @@ export class VoronoiRenderer {
       gl.UNSIGNED_BYTE,
       this.colorData,
     );
-
   }
 
   /**
@@ -319,17 +345,7 @@ export class VoronoiRenderer {
       data[i * 2 + 1] = R - posY[i];
     }
     gl.bindTexture(gl.TEXTURE_2D, this.seedPosTex);
-    gl.texSubImage2D(
-      gl.TEXTURE_2D,
-      0,
-      0,
-      0,
-      TEX_W,
-      this.seedRows,
-      gl.RG,
-      gl.FLOAT,
-      data,
-    );
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEX_W, this.seedRows, gl.RG, gl.FLOAT, data);
   }
 
   render(): void {

@@ -1,15 +1,18 @@
-export const SAMPLE_SIZE = 256;
-export const RENDER_SIZE = 1024;
-
 export type DetailSide = 96 | 128 | 160;
 export type Direction = 'forward' | 'reverse';
+export type StageState =
+  | 'idle'
+  | 'computing'
+  | 'playing'
+  | 'paused'
+  | 'settled'
+  | 'error'
+  | 'exporting';
+export type StatusTone = 'info' | 'ok' | 'error';
 
-export const DETAIL_OPTIONS: readonly DetailSide[] = [96, 128, 160];
-
-/** UI likeness (0..100) → spatial weight passed to the genetic assignment. */
-export function likenessToProximity(likeness: number): number {
-  const distanceFromTarget = 1 - Math.max(0, Math.min(100, likeness)) / 100;
-  return 21 * Math.pow(distanceFromTarget, 2.5);
+export interface StatusState {
+  message: string;
+  tone: StatusTone;
 }
 
 export interface AssignRequest {
@@ -48,7 +51,7 @@ export interface DoneMessage {
   ms: number;
 }
 
-export interface ErrorMessage {
+interface ErrorMessage {
   type: 'error';
   jobId: number;
   message: string;

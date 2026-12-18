@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "unicorn"],
+  "jsPlugins": [
+    { "name": "project", "specifier": "./scripts/lint/project.plugin.mjs" },
+    { "name": "@stylistic", "specifier": "@stylistic/eslint-plugin" }
+  ],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "eslint/no-nested-ternary": "warn",
+    "eslint/max-lines-per-function": [
+      "warn",
+      { "max": 150, "skipBlankLines": true, "skipComments": true }
+    ],
+    "complexity": ["warn", { "max": 20 }],
+    "@stylistic/padding-line-between-statements": [
+      "warn",
+      { "blankLine": "always", "prev": "import", "next": "*" },
+      { "blankLine": "any", "prev": "import", "next": "import" },
+      { "blankLine": "always", "prev": "function", "next": "function" },
+      { "blankLine": "always", "prev": "*", "next": "return" }
+    ],
+    "@stylistic/lines-between-class-members": ["warn", "always"],
+    "@stylistic/no-multiple-empty-lines": ["warn", { "max": 1 }],
+    "typescript/consistent-type-assertions": ["warn", { "assertionStyle": "never" }],
+    "typescript/no-floating-promises": "error",
+    "typescript/no-non-null-assertion": "warn",
+    "typescript/switch-exhaustiveness-check": "error",
+    "project/no-const-assertion": "warn",
+    "project/no-smart-punctuation": "warn",
+    "project/prefer-attempt": "warn"
+  },
+  "ignorePatterns": ["dist/**", "design/**"]
+}

@@ -10,12 +10,22 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "oxlint && oxfmt --check",
     "assets": "bun scripts/build-assets.mjs"
   },
   "dependencies": {
+    "@hullperse/hp_utils": "^1.0.7",
     "gifenc": "^1.0.3"
   },
   "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"

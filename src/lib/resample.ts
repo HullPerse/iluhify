@@ -53,15 +53,12 @@ export function resampleRGBA(
       out[o + 3] = 255;
     }
   }
+
   return out;
 }
 
 /** Area-average a single-channel map (weights) to the grid size. */
-export function resampleWeights(
-  src: Uint8Array,
-  srcSize: number,
-  dstSize: number,
-): Uint8Array {
+export function resampleWeights(src: Uint8Array, srcSize: number, dstSize: number): Uint8Array {
   const out = new Uint8Array(dstSize * dstSize);
   const scale = srcSize / dstSize;
 
@@ -95,5 +92,6 @@ export function resampleWeights(
       out[dy * dstSize + dx] = area > 0 ? Math.round(sum / area) : 0;
     }
   }
+
   return out;
 }
