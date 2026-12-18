@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#465b5d" />
+    <title>iluhify</title>
+    <meta
+      name="description"
+      content="Переставляет пиксели изображения в портрет Илюхи"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-open" viewBox="0 0 16 16">
+        <path d="M1.5 4.5h4l1.4 1.5h7.6v6.5h-13z" />
+        <path d="M1.5 4.5V3h4.2l1.3 1.5" />
+      </symbol>
+      <symbol id="i-crop" viewBox="0 0 16 16">
+        <path d="M4.5 1.5v9a1 1 0 0 0 1 1h9M1.5 4.5h9a1 1 0 0 1 1 1v9" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 16 16">
+        <path d="M4.5 2.5 13 8l-8.5 5.5z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 16 16">
+        <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-reverse" viewBox="0 0 16 16">
+        <path
+          d="M2 5.5h11.5m0 0L10.5 2.5m3 3-3 3M14 10.5H2.5m0 0 3-3m-3 3 3 3"
+        />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 16 16">
+        <rect x="1.5" y="2.5" width="13" height="11" />
+        <path d="m2 12 4-4 2.5 2.5 2-2 3.5 3.5" />
+        <circle cx="5.5" cy="6" r="1.1" />
+      </symbol>
+      <symbol id="i-film" viewBox="0 0 16 16">
+        <rect x="1.5" y="2.5" width="13" height="11" />
+        <path
+          d="M5 2.5v11M11 2.5v11M1.5 5.5H5M1.5 10.5H5M11 5.5h3.5M11 10.5h3.5"
+        />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 16 16">
+        <path d="m3.5 3.5 9 9m0-9-9 9" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 16 16">
+        <path d="M3 8h10" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 16 16">
+        <path d="M3 8h10M8 3v10" />
+      </symbol>
+    </svg>
+
+    <div class="desktop">
+      <main class="window" aria-label="iluhify">
+        <div class="titlebar">
+          <div class="titlebar-title">
+            <span class="app-mark" aria-hidden="true">И</span>
+            <span>iluhify</span>
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Инструменты">
+          <button
+            class="tbtn tbtn--primary"
+            id="uploadBtn"
+            type="button"
+            title="Открыть файл"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-open" />
+            </svg>
+            <span>Открыть файл…</span>
+          </button>
+          <button
+            class="tbtn"
+            id="editCropBtn"
+            type="button"
+            disabled
+            title="Кадр"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-crop" />
+            </svg>
+            <span>Кадр…</span>
+          </button>
+          <span class="tsep" aria-hidden="true"></span>
+          <button
+            class="tbtn"
+            id="replayBtn"
+            type="button"
+            disabled
+            title="Запустить заново"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-play" />
+            </svg>
+            <span>Запуск</span>
+          </button>
+          <button
+            class="tbtn"
+            id="pauseBtn"
+            type="button"
+            disabled
+            title="Пауза"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use id="pauseIconUse" href="#i-pause" />
+            </svg>
+            <span id="pauseBtnLabel">Пауза</span>
+          </button>
+          <button
+            class="tbtn"
+            id="reverseBtn"
+            type="button"
+            disabled
+            aria-pressed="false"
+            title="Обратное превращение"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-reverse" />
+            </svg>
+            <span id="reverseLabel">Обратно</span>
+          </button>
+          <button
+            class="tbtn tbtn--text"
+            id="speedBtn"
+            type="button"
+            title="Скорость анимации"
+          >
+            Скорость: 1×
+          </button>
+          <span class="tsep" aria-hidden="true"></span>
+          <button
+            class="tbtn"
+            id="pngBtn"
+            type="button"
+            disabled
+            title="Скачать PNG"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-image" />
+            </svg>
+            <span>PNG</span>
+          </button>
+          <button
+            class="tbtn"
+            id="gifBtn"
+            type="button"
+            disabled
+            title="Скачать GIF"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-film" />
+            </svg>
+            <span>GIF</span>
+          </button>
+        </div>
+
+        <div class="workspace">
+          <section class="viewer" aria-label="Просмотр">
+            <div class="viewer-head">
+              <span class="section-title">Просмотр</span>
+              <span class="meta" id="stageMeta">128 × 128</span>
+            </div>
+
+            <div class="stage-wrap">
+              <div class="stage is-empty" id="stage">
+                <canvas
+                  id="morphCanvas"
+                  width="1024"
+                  height="1024"
+                  role="img"
+                  aria-label="Результат превращения"
+                ></canvas>
+                <canvas
+                  id="computeCanvas"
+                  class="compute-canvas"
+                  width="128"
+                  height="128"
+                  hidden
+                  aria-hidden="true"
+                ></canvas>
+
+                <div class="stage-empty" id="emptyState">
+                  <div class="empty-box">
+                    <svg class="icon empty-icon"><use href="#i-image" /></svg>
+                    <strong>Откройте изображение</strong>
+                    <span>или перетащите его сюда</span>
+                  </div>
+                </div>
+
+                <div class="stage-drop" id="dropHint" aria-hidden="true">
+                  <div class="drop-box">
+                    <strong>Отпустите файл</strong>
+                  </div>
+                </div>
+
+                <div class="compute-hud" id="computeHud" hidden>
+                  <span id="computeHudText">Подбор пикселей</span>
+                  <b id="computeHudPct">0%</b>
+                </div>
+
+                <div class="export-overlay" id="exportOverlay" hidden>
+                  <div class="export-box">
+                    <strong id="exportTitle">Сохранение GIF</strong>
+                    <div class="progress-track">
+                      <div class="progress-fill" id="exportFill"></div>
+                    </div>
+                    <div class="export-row">
+                      <span id="exportSub">кодирование кадров…</span>
+                      <b id="exportPct">0%</b>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stage-error" id="stageError" hidden>
+                  <div class="error-box">
+                    <strong>Ошибка</strong>
+                    <p id="stageErrorText"></p>
+                    <button
+                      class="tbtn tbtn--primary"
+                      id="stageRetryBtn"
+                      type="button"
+                    >
+                      Повторить
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-row">
+              <div
+                class="progress-track"
+                id="progressTrack"
+                role="progressbar"
+                aria-label="Ход превращения"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+
+            <div class="viewer-foot">
+              <span class="viewer-status" id="morphStatus">Файл не выбран</span>
+              <span class="badge" id="stageBadge">ожидание</span>
+            </div>
+          </section>
+
+          <aside class="sidepanel" id="settingsCard" aria-label="Параметры">
+            <section class="panel-section">
+              <h2 class="section-title">Исходник</h2>
+              <div class="media-row">
+                <div class="thumb is-empty" id="sourceThumbWrap">
+                  <img id="pairSource" alt="Исходник" hidden />
+                </div>
+                <div class="media-info">
+                  <strong id="sourceLabel">Файл не выбран</strong>
+                  <span id="sourceHint"></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h2 class="section-title">Цель</h2>
+              <div class="media-row">
+                <div class="thumb">
+                  <img alt="Илюха" id="targetThumb" />
+                </div>
+                <div class="media-info">
+                  <strong>Илюха</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h2 class="section-title">Параметры</h2>
+
+              <div class="field">
+                <div class="field-row">
+                  <span class="field-label" id="detailLabel">Детализация</span>
+                  <span class="field-note" id="detailValue"
+                    >частиц: 16 384</span
+                  >
+                </div>
+                <div
+                  class="segmented"
+                  id="detailSeg"
+                  role="radiogroup"
+                  aria-labelledby="detailLabel"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    data-side="96"
+                  >
+                    Быстро 96
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="true"
+                    data-side="128"
+                    class="is-active"
+                  >
+                    Баланс 128
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    data-side="160"
+                  >
+                    Чётко 160
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-row">
+                  <label class="field-label" for="likenessSlider"
+                    >Сходство с Илюхой</label
+                  >
+                  <output
+                    class="field-note"
+                    id="likenessOutput"
+                    for="likenessSlider"
+                    >70%</output
+                  >
+                </div>
+                <input
+                  class="range"
+                  type="range"
+                  id="likenessSlider"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="70"
+                  aria-describedby="likenessHint"
+                />
+                <div class="range-ends" id="likenessHint">
+                  <span>исходник</span>
+                  <span>Илюха</span>
+                </div>
+              </div>
+
+              <button class="link-btn" id="resetSettingsBtn" type="button">
+                Сбросить параметры
+              </button>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="statusbar">
+          <span
+            class="status-cell status-cell--grow"
+            id="statusMessage"
+            role="status"
+            aria-live="polite"
+            >Готово</span
+          >
+        </footer>
+      </main>
+    </div>
+
+    <div class="modal" id="cropModal" hidden>
+      <div class="modal-backdrop" data-crop-cancel></div>
+      <div
+        class="dialog"
+        id="cropCard"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cropTitle"
+      >
+        <div class="dialog-titlebar">
+          <span id="cropTitle">Выбор кадра</span>
+          <button
+            class="dialog-close"
+            type="button"
+            data-crop-cancel
+            aria-label="Закрыть"
+          >
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="#i-close" />
+            </svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <div
+            class="crop-viewport"
+            id="cropViewport"
+            tabindex="0"
+            aria-label="Область кадрирования. Перетаскивайте мышью или пальцем, масштабируйте колесом или щипком."
+          >
+            <canvas id="cropCanvas"></canvas>
+            <div class="crop-grid" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="crop-controls">
+            <button
+              class="tbtn tbtn--icon"
+              id="cropZoomOut"
+              type="button"
+              aria-label="Уменьшить масштаб"
+            >
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#i-minus" />
+              </svg>
+            </button>
+            <input
+              class="range"
+              type="range"
+              id="cropZoom"
+              min="1"
+              max="4"
+              step="0.01"
+              value="1"
+              aria-label="Масштаб кадра"
+            />
+            <button
+              class="tbtn tbtn--icon"
+              id="cropZoomIn"
+              type="button"
+              aria-label="Увеличить масштаб"
+            >
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#i-plus" />
+              </svg>
+            </button>
+            <button class="tbtn" id="cropReset" type="button">Сбросить</button>
+          </div>
+
+          <div class="dialog-actions">
+            <button class="tbtn" type="button" data-crop-cancel>Отмена</button>
+            <button class="tbtn tbtn--primary" id="cropConfirm" type="button">
+              Применить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" hidden />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
